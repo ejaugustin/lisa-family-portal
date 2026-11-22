@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { actionLabels, outcomeLabels, type BriefSettings, type CareData, type Concern, type DailyBrief } from '@/lib/daily-care-types';
 
@@ -22,7 +22,7 @@ async function request(linkId: string, suffix: string, method = 'GET', body?: un
     return result;
   } finally { clearTimeout(timer); }
 }
-const dateTime = (value: string, timeZone: string) => new Intl.DateTimeFormat(undefined, { timeZone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value));
+const dateTime = (value: string, timeZone: string) => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat(undefined, { timeZone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value)) : 'Unavailable';
 const clock = (value: string, timeZone: string) => new Intl.DateTimeFormat(undefined, { timeZone, hour: 'numeric', minute: '2-digit' }).format(new Date(value));
 const duration = (minutes: number | null) => minutes === null ? 'Not enough records' : minutes < 1 ? 'Under a minute' : minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 const statusLabels: Record<string, string> = { monitoring: 'Monitoring now', offline: 'Not checking in', paused_or_private: 'Paused / Privacy', not_monitoring: 'Detection not confirmed', picture_unclear: 'Picture unclear' };
@@ -58,6 +58,7 @@ function ConcernCard({ concern, timeZone, callPhone, busy, onAction }: { concern
 export function DailyCare({ linkId, name, compact = false }: { linkId: string; name: string; compact?: boolean }) {
   const [brief, setBrief] = useState<DailyBrief | null>(null), [care, setCare] = useState<CareData | null>(null), [settings, setSettings] = useState<BriefSettings | null>(null), [draft, setDraft] = useState<BriefSettings | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [message, setMessage] = useState('');
+  const handledHash = useRef('');
   const refresh = useCallback(async () => {
     const [nextBrief, nextCare, nextSettings] = await Promise.all([request(linkId, 'brief'), compact ? Promise.resolve(null) : request(linkId, 'concerns'), compact ? Promise.resolve(null) : request(linkId, 'brief-settings')]);
     setBrief(nextBrief); if (nextCare) setCare(nextCare); if (nextSettings) setSettings(nextSettings.settings);
@@ -67,6 +68,18 @@ export function DailyCare({ linkId, name, compact = false }: { linkId: string; n
     const timer = setInterval(() => { if (!document.hidden) void refresh().catch(() => { if (live) setError('Updates are interrupted. The last displayed information may be out of date.'); }); }, 60000);
     return () => { live = false; clearInterval(timer); };
   }, [refresh]);
+  useEffect(() => {
+    if (compact || !care || !settings) return;
+    const reveal = () => {
+      const id = window.location.hash.slice(1);
+      if (!id || handledHash.current === id || !(id.startsWith('concern-') || ['care-concerns', 'daily-update-settings'].includes(id))) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      const disclosure = target.closest('details'); if (disclosure) disclosure.open = true;
+      handledHash.current = id; target.scrollIntoView({ block: 'start' });
+    };
+    reveal(); window.addEventListener('hashchange', reveal); return () => window.removeEventListener('hashchange', reveal);
+  }, [care, settings, compact]);
   async function act(action: () => Promise<void>, success: string) {
     setBusy(true); setError(''); setMessage('');
     try { await action(); setMessage(success); return true; } catch (caught) { setError(caught instanceof Error ? caught.message : 'Please try again.'); return false; } finally { setBusy(false); }

@@ -4,7 +4,7 @@ export type RuleDraft = { name: string; kind: AlertKind; cameraId?: string; acti
   schedule: { timeZone: string; start: string; end: string; days: number[] }; version?: number };
 export type AlertRule = RuleDraft & { ruleId: string; version: number; activatedAt: string; assessment?: { reason?: string; evaluatedAt?: string; lastNotifiedAt?: string; coverageSince?: string } | null };
 export type AlertConfig = { rules: AlertRule[]; cameras: { cameraId: string; room: string; name: string; eventsAllowed: boolean }[]; channels: { sms: boolean; email: boolean }; deliveryAvailable: { sms: boolean; email: boolean } };
-export type AlertDelivery = { deliveryId: string; channel: 'sms' | 'email'; state: string; createdAt: string; deliveryReason?: string; acknowledgedAt?: string; items: { ruleId: string; name: string; kind: string; text: string }[] };
+export type AlertDelivery = { deliveryId: string; channel: 'sms' | 'email'; state: string; createdAt: string; deliveryReason?: string; acknowledgedAt?: string; items: { ruleId: string; name: string; kind: string; text: string; concernId?: string }[] };
 export const triggerOptions: { value: AlertKind; label: string; detail: string }[] = [
   { value: 'camera_activity', label: 'Camera detects activity', detail: 'Activity or a person detected by a shared camera.' },
   { value: 'camera_inactivity', label: 'No camera activity for a while', detail: 'Requires continuous healthy camera checks. Offline, paused, or unclear cameras do not count as inactivity.' },

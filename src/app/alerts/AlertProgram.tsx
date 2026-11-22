@@ -35,6 +35,8 @@ export function AlertProgram({ households }: { households: Household[] }) {
   const [draft, setDraft] = useState<(RuleDraft & { ruleId?: string }) | null>(null);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [error, setError] = useState('');
   const household = programs.find(h => h.linkId === selected), config = household?.config;
+  const editingRuleId = draft?.ruleId, editorOpen = !!draft;
+  useEffect(() => { if (editorOpen) document.getElementById('alert-rule-editor')?.scrollIntoView({ block: 'start' }); }, [editorOpen, editingRuleId]);
   async function refresh() {
     if (!selected) return;
     const [next, history] = await Promise.all([request(selected, 'rules'), request(selected, 'deliveries')]);
@@ -74,8 +76,7 @@ export function AlertProgram({ households }: { households: Household[] }) {
       {config && !draft && <button disabled={busy || config.rules.length >= 20} onClick={() => { setDraft(initialRule(config)); setError(''); setMessage(''); }}>Create an alert rule</button>}
     </div>
     {error && <p role="alert" className="alert-feedback alert-error">{error}</p>}{message && <p role="status" className="alert-feedback">{message}</p>}
-    {household && <DailyCare key={household.linkId} linkId={household.linkId} name={household.name}/>}
-    {draft && config && <form className="card alert-rule-form" onSubmit={save}>
+    {draft && config && <form id="alert-rule-editor" className="card alert-rule-form" onSubmit={save}>
       <h2>{draft.ruleId ? 'Edit alert rule' : 'New alert rule'}</h2>
       <label>Rule name<input required maxLength={80} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })}/></label>
       <label>Notify me when<select value={draft.kind} onChange={e => setDraft({ ...draft, kind: e.target.value as RuleDraft['kind'] })}>{triggerOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
@@ -97,6 +98,7 @@ export function AlertProgram({ households }: { households: Household[] }) {
       <label className="alert-checkbox"><input type="checkbox" checked={draft.enabled} onChange={e => setDraft({ ...draft, enabled: e.target.checked })}/>Enable this rule</label>
       <div className="alert-toolbar"><button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save rule'}</button><button className="secondary" type="button" disabled={busy} onClick={() => setDraft(null)}>Cancel</button></div>
     </form>}
+    {household && <DailyCare key={household.linkId} linkId={household.linkId} name={household.name}/>}
     {config && <div id="alert-rules" className="alert-rule-list"><h2>Rules for {household?.name}</h2>{!config.rules.length && <div className="card"><h3>No alert rules yet</h3><p>Create a rule above to begin monitoring. No configurable-rule messages will be sent until you enable a rule.</p></div>}
       {config.rules.map(rule => <article className="card" key={rule.ruleId}><div className="alert-toolbar"><h3 style={{ margin: 0 }}>{rule.name}</h3><span className="badge">{rule.enabled ? 'Enabled' : 'Paused'}</span></div>
         <p>{triggerOptions.find(option => option.value === rule.kind)?.label}{['camera_inactivity', 'camera_offline', 'lisa_silence'].includes(rule.kind) ? ` · ${rule.thresholdMinutes} minutes` : ''}</p>
@@ -113,9 +115,9 @@ export function AlertProgram({ households }: { households: Household[] }) {
     <section><h2>Rule notification history</h2><p className="muted">Provider accepted means the message was accepted for sending, not confirmed delivered to a phone or inbox. Unknown outcomes are not automatically resent.</p>
       {!household?.deliveries?.length && <div className="card"><h3>No rule notifications recorded</h3><p>Review rule status and channel setup above. An empty history does not establish that your loved one is okay or that every camera is working.</p></div>}
       {household?.deliveries?.map(delivery => <article className="card" key={delivery.deliveryId}><div className="alert-toolbar"><h3>{delivery.channel.toUpperCase()}</h3><strong>{delivery.state.replaceAll('_', ' ')}</strong></div>
-        <p className="muted" suppressHydrationWarning>{time(delivery.createdAt)}</p>{delivery.items.map((item, index) => <p key={index}><strong>{item.name}:</strong> {item.text}</p>)}
+        <p className="muted" suppressHydrationWarning>{time(delivery.createdAt)}</p>{delivery.items.map((item, index) => <p key={index}><strong>{item.name}:</strong> {item.text}{item.concernId && <> <a href={`#${item.concernId}`}>Open care follow-up →</a></>}{item.kind === 'daily_brief' && <> <Link href="/dashboard">Open Today →</Link></>}</p>)}
         {delivery.deliveryReason && <p className="muted">{delivery.deliveryReason.replaceAll('_', ' ')}</p>}
-        {delivery.acknowledgedAt ? <p className="muted" suppressHydrationWarning>Checked: {time(delivery.acknowledgedAt)}</p> : <button className="secondary" disabled={busy} onClick={() => void act(async () => { await request(selected, `deliveries/${delivery.deliveryId}/acknowledge`, 'POST', {}); await refresh(); }, 'Marked as checked.')}>I&apos;ve checked this</button>}
+        {delivery.acknowledgedAt ? <p className="muted" suppressHydrationWarning>Viewed: {time(delivery.acknowledgedAt)}</p> : <button className="secondary" disabled={busy} onClick={() => void act(async () => { await request(selected, `deliveries/${delivery.deliveryId}/acknowledge`, 'POST', {}); await refresh(); }, 'Notification marked viewed. Record the outcome in Care follow-up to resolve a concern.')}>Mark notification viewed</button>}
       </article>)}
     </section>
   </section>;
