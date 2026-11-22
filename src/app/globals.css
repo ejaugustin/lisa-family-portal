@@ -53,6 +53,26 @@
 
 * { box-sizing: border-box; }
 
+.alert-program, .alert-rule-list { display: grid; gap: 20px; min-width: 0; }
+.alert-program .card { min-width: 0; overflow-wrap: anywhere; }
+.alert-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.alert-toolbar > h2, .alert-toolbar > h3 { flex: 1 1 180px; }
+.alert-program button { min-height: 44px; width: auto; }
+.alert-program button.secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); }
+.alert-program button:focus-visible, .alert-program input:focus-visible, .alert-program select:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.alert-program label { text-transform: none; letter-spacing: normal; font-size: 16px; }
+.alert-program select { width: 100%; min-height: 48px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px; color: var(--ink); background: var(--surface); font: inherit; margin: 8px 0 16px; }
+.alert-rule-form fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 20px 0; }
+.alert-rule-form legend { font-weight: 700; padding: 0 6px; }
+.alert-rule-form label > .muted { display: block; font-weight: 400; }
+.alert-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.alert-days { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.alert-program .alert-checkbox { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; }
+.alert-program .alert-checkbox input { width: 22px; height: 22px; margin: 0; flex: 0 0 22px; accent-color: var(--navy); }
+.alert-feedback { padding: 16px; border: 1px solid var(--confirm-tint-line); background: var(--confirm-tint); border-radius: 10px; }
+.alert-error { border-color: var(--amber-tint-line); background: var(--amber-tint); }
+@media (max-width: 540px) { .alert-grid { grid-template-columns: 1fr; gap: 0; } .alert-toolbar button { flex: 1 1 120px; } .alert-program .card { padding: 18px; } }
+
 html, body {
   margin: 0;
   padding: 0;

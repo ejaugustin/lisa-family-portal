@@ -51,19 +51,10 @@ export default async function Settings() {
 
         <div className="card">
           <h2>When Lisa contacts you</h2>
-          <p className="muted">Applies to you only. Everyone in a circle sets their own.</p>
-          {SENSITIVITY.map((s) => (
-            <div key={s.label} className={`setting-row${s.selected ? ' selected' : ''}`} style={{ marginBottom: 10 }}>
-              <div className="setting-dot" />
-              <div>
-                <div className="setting-label">{s.label}</div>
-                <div className="setting-note">{s.note}</div>
-              </div>
-            </div>
-          ))}
+          <p>Configure camera and Lisa interaction rules, monitoring hours, and SMS or email delivery in <Link href="/alerts">Alerts</Link>.</p>
           <p className="muted" style={{ marginBottom: 0 }}>
-            These notification preferences are not yet configurable. Safety SMS escalation and
-            caregiver push delivery are not active yet.
+            SMS requires your verified number, consent, and your loved one&apos;s safety-contact authorization.
+            Caregiver push preferences are separate.
           </p>
         </div>
 

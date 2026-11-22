@@ -36,7 +36,7 @@ export async function middleware(request: NextRequest) {
 
   const hasSession = request.cookies.has('lisa_id');
   if (!hasSession) {
-    if (pathname.startsWith('/api/vision/')) return NextResponse.json({ error: 'unauthorized' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+    if (pathname.startsWith('/api/vision/') || pathname.startsWith('/api/alerts/')) return NextResponse.json({ error: 'unauthorized' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
     const url = request.nextUrl.clone();
     url.pathname = '/sign-in';
     return NextResponse.redirect(url);
@@ -62,7 +62,7 @@ export async function middleware(request: NextRequest) {
     }
     const hasPaymentMethod = (await status.json()).ready === true;
     if (!hasPaymentMethod) {
-      if (pathname.startsWith('/api/vision/')) return NextResponse.json({ error: 'billing_required' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+      if (pathname.startsWith('/api/vision/') || pathname.startsWith('/api/alerts/')) return NextResponse.json({ error: 'billing_required' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
       const url = request.nextUrl.clone();
       url.pathname = '/billing/start';
       return NextResponse.redirect(url);

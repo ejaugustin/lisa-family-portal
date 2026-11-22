@@ -8,7 +8,7 @@ const ITEMS: { key: string; label: string; href: string }[] = [
   { key: 'today', label: 'Today', href: '/dashboard' },
   { key: 'ask', label: 'Ask Lisa', href: '/ask-lisa' },
   { key: 'topic-hints', label: 'Flag a topic', href: '/topic-hints' },
-  { key: 'history', label: 'Alert history', href: '/alerts' },
+  { key: 'history', label: 'Alerts', href: '/alerts' },
   { key: 'look-in', label: 'Look-In', href: '/look-in' },
   { key: 'visit-notes', label: 'Visit notes', href: '/visit-notes' },
   { key: 'circle', label: 'Care circle', href: '/care-circle' },

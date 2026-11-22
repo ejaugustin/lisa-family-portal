@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { currentCaregiver } from '@/lib/session';
 import { listLinks, listAlerts, type EscalationEvent } from '@/lib/circle';
 import { PortalNav } from '../_components/PortalNav';
+import { loadAlertProgram } from '@/lib/alert-rules';
+import { AlertProgram } from './AlertProgram';
 
 // LISA-SAFETY-001. Wired to lisa-escalation-engine's EscalationEventsTable
 // as of 2026-09-06 — the silence trigger. LISA-MEALS-001 (2026-09-12) added
@@ -50,8 +52,12 @@ export default async function AlertHistory() {
   if (!caregiver) redirect('/sign-in');
 
   const links = await listLinks();
-  const connected = links.find((l) => l.status === 'connected');
-  const events = connected ? await listAlerts(connected.linkId) : [];
+  const connected = links.filter((l) => l.status === 'connected');
+  const households = await Promise.all(connected.map(async link => {
+    try { return { linkId: link.linkId, name: link.seniorName, ...await loadAlertProgram(link.linkId) }; }
+    catch { return { linkId: link.linkId, name: link.seniorName, error: 'Alert settings are temporarily unavailable. Please refresh status.' }; }
+  }));
+  const histories = await Promise.all(connected.map(async link => ({ name: link.seniorName, events: await listAlerts(link.linkId).catch(() => []) })));
 
   return (
     <>
@@ -59,35 +65,18 @@ export default async function AlertHistory() {
 
       <main className="portal-main" style={{ maxWidth: 880 }}>
         <div>
-          <h1>Alert history</h1>
+          <h1>Alerts</h1>
           <p className="muted">
-            Every time Lisa reaches out to you, and why, lives here. This covers her noticing that
-            you two haven&rsquo;t talked in a while, and a pattern of skipped meals &mdash; medication
-            check-ins are still being built.
+            Choose camera and Lisa interaction alerts, set monitoring hours, and receive SMS or email.
+            Review the evidence and notification status here, or open Look-In to check in.
           </p>
         </div>
 
-        {!connected && (
-          <div className="card">
-            <h2>Not connected yet</h2>
-            <p className="muted">
-              You&rsquo;ll see anything Lisa notices here once someone has confirmed the connection from
-              their own phone.
-            </p>
-          </div>
-        )}
-
-        {connected && events.length === 0 && (
-          <div className="card">
-            <h2>Nothing to show</h2>
-            <p className="muted">
-              Lisa hasn&rsquo;t noticed anything worth telling you about &mdash; that&rsquo;s a good
-              sign, not a sign this isn&rsquo;t working yet.
-            </p>
-          </div>
-        )}
-
-        {connected && events.map((event) => <EventCard key={event.eventId} event={event} />)}
+        <AlertProgram households={households} />
+        {histories.filter(history => history.events.length).map(history => <section key={history.name}>
+          <h2>Earlier Lisa check-ins · {history.name}</h2>
+          {history.events.map(event => <EventCard key={event.eventId} event={event} />)}
+        </section>)}
       </main>
     </>
   );
