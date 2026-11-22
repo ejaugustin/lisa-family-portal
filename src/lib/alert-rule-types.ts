@@ -23,4 +23,5 @@ export const assessmentLabels: Record<string, string> = {
   conversation_recent_or_warming_up: 'Recent conversation, or the interval is not complete', already_notified: 'This occurrence was already handled',
   cooldown: 'In the rule’s notification cooldown', alert_due: 'A matching condition was recorded', notification_provider_accepted: 'Notification accepted by the provider',
   notification_requires_review: 'Check delivery history — notification needs review', monitoring_temporarily_unavailable: 'Monitoring temporarily unavailable',
+  concern_already_resolved: 'This occurrence was already resolved by your care circle',
 };

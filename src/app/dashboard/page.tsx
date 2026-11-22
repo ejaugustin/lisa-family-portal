@@ -5,6 +5,7 @@ import { listLinks } from '@/lib/circle';
 import { endLinkAction } from '../connect/actions';
 import { PortalNav } from '../_components/PortalNav';
 import { ConnectionRefresh } from '../_components/ConnectionRefresh';
+import { DailyCare } from '../alerts/DailyCare';
 
 // The signed-in home. It answers only questions we can honestly answer. A
 // dashboard full of placeholder tiles would teach a worried family member to
@@ -26,6 +27,7 @@ export default async function Dashboard() {
       <main className="portal-main">
         <h1>Hello{caregiver.name ? `, ${caregiver.name.split(' ')[0]}` : ''}</h1>
         {!connected && pending && <ConnectionRefresh />}
+        {links.filter(link => link.status === 'connected').map(link => <DailyCare key={link.linkId} linkId={link.linkId} name={link.seniorName} compact/>)}
 
         {connected && (
           <>

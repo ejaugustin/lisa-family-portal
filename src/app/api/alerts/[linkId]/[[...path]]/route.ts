@@ -14,12 +14,15 @@ async function proxy(request: NextRequest, context: { params: Promise<{ linkId: 
   const [section, id, action] = path;
   const allowed = section === 'rules' && ((path.length === 1 && ['GET', 'POST'].includes(request.method))
     || (path.length === 2 && ['PUT', 'DELETE'].includes(request.method)) || (path.length === 3 && action === 'preview' && request.method === 'POST'))
-    || section === 'deliveries' && ((path.length === 1 && request.method === 'GET') || (path.length === 3 && action === 'acknowledge' && request.method === 'POST'));
+    || section === 'deliveries' && ((path.length === 1 && request.method === 'GET') || (path.length === 3 && action === 'acknowledge' && request.method === 'POST'))
+    || section === 'brief' && path.length === 1 && request.method === 'GET'
+    || section === 'brief-settings' && path.length === 1 && ['GET', 'PUT'].includes(request.method)
+    || section === 'concerns' && ((path.length === 1 && request.method === 'GET') || (path.length === 3 && action === 'actions' && request.method === 'POST'));
   if (!allowed || id && !/^[A-Za-z0-9_-]{1,100}$/.test(id)) return json({ error: 'not_found' }, 404);
   const raw = request.method !== 'GET' ? await request.text() : undefined;
   if (raw && raw.length > 12000) return json({ error: 'request_too_large' }, 413);
   try {
-    const suffix = section === 'rules' ? 'alert-rules' : 'alert-deliveries';
+    const suffix = ({ rules: 'alert-rules', deliveries: 'alert-deliveries', brief: 'daily-brief', 'brief-settings': 'brief-settings', concerns: 'care-concerns' } as Record<string, string>)[section];
     const upstream = await caregiverFetch(`/caregiver/links/${encodeURIComponent(linkId)}/${suffix}${id ? '/' + encodeURIComponent(id) : ''}${action ? '/' + action : ''}`, {
       method: request.method, ...(raw ? { body: raw } : {}), signal: AbortSignal.timeout(25000),
     });

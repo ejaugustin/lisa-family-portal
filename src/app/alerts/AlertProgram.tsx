@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { assessmentLabels, triggerOptions, type AlertConfig, type AlertDelivery, type AlertRule, type RuleDraft } from '@/lib/alert-rule-types';
+import { DailyCare } from './DailyCare';
 type Household = { linkId: string; name: string; config?: AlertConfig; deliveries?: AlertDelivery[]; error?: string };
 const errorCopy: Record<string, string> = {
   sms_setup_required: 'First verify your number and confirm SMS consent in Settings. The senior must authorize your safety-contact role.',
@@ -40,6 +41,10 @@ export function AlertProgram({ households }: { households: Household[] }) {
     setPrograms(current => current.map(h => h.linkId === selected ? { ...h, config: next, deliveries: history.deliveries, error: undefined } : h));
   }
   useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('linkId');
+    if (requested && households.some(h => h.linkId === requested)) setSelected(requested);
+  }, [households]);
+  useEffect(() => {
     const timer = setInterval(() => { if (!document.hidden && !busy) void refresh().catch(() => {}); }, 30000);
     return () => clearInterval(timer);
   }, [selected, busy]);
@@ -69,6 +74,7 @@ export function AlertProgram({ households }: { households: Household[] }) {
       {config && !draft && <button disabled={busy || config.rules.length >= 20} onClick={() => { setDraft(initialRule(config)); setError(''); setMessage(''); }}>Create an alert rule</button>}
     </div>
     {error && <p role="alert" className="alert-feedback alert-error">{error}</p>}{message && <p role="status" className="alert-feedback">{message}</p>}
+    {household && <DailyCare key={household.linkId} linkId={household.linkId} name={household.name}/>}
     {draft && config && <form className="card alert-rule-form" onSubmit={save}>
       <h2>{draft.ruleId ? 'Edit alert rule' : 'New alert rule'}</h2>
       <label>Rule name<input required maxLength={80} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })}/></label>
@@ -91,7 +97,7 @@ export function AlertProgram({ households }: { households: Household[] }) {
       <label className="alert-checkbox"><input type="checkbox" checked={draft.enabled} onChange={e => setDraft({ ...draft, enabled: e.target.checked })}/>Enable this rule</label>
       <div className="alert-toolbar"><button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save rule'}</button><button className="secondary" type="button" disabled={busy} onClick={() => setDraft(null)}>Cancel</button></div>
     </form>}
-    {config && <div className="alert-rule-list"><h2>Rules for {household?.name}</h2>{!config.rules.length && <div className="card"><h3>No alert rules yet</h3><p>Create a rule above to begin monitoring. No configurable-rule messages will be sent until you enable a rule.</p></div>}
+    {config && <div id="alert-rules" className="alert-rule-list"><h2>Rules for {household?.name}</h2>{!config.rules.length && <div className="card"><h3>No alert rules yet</h3><p>Create a rule above to begin monitoring. No configurable-rule messages will be sent until you enable a rule.</p></div>}
       {config.rules.map(rule => <article className="card" key={rule.ruleId}><div className="alert-toolbar"><h3 style={{ margin: 0 }}>{rule.name}</h3><span className="badge">{rule.enabled ? 'Enabled' : 'Paused'}</span></div>
         <p>{triggerOptions.find(option => option.value === rule.kind)?.label}{['camera_inactivity', 'camera_offline', 'lisa_silence'].includes(rule.kind) ? ` · ${rule.thresholdMinutes} minutes` : ''}</p>
         <p className="muted">{rule.schedule.start}–{rule.schedule.end} · {rule.schedule.timeZone} · {rule.channels.sms ? 'SMS ' : ''}{rule.channels.email ? 'Email' : ''}</p>

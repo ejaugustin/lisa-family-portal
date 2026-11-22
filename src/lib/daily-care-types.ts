@@ -1,0 +1,10 @@
+export type BriefSettings = { version: number; enabled: boolean; timeZone: string; deliveryTime: string; channels: { sms: boolean; email: boolean }; callPhone: string };
+export type DailyBrief = { generatedAt: string; date: string; timeZone: string; seniorName: string; lastConversationAt: string | null; enabledRuleCount: number;
+  cameras: { cameraId: string; room: string; status: string; lastSeenAt: string | null; eventsAllowed: boolean; activityCount: number | null; historyComplete: boolean; firstActivityAt: string | null; lastActivityAt: string | null }[];
+  unresolvedCount: number; cameraListComplete: boolean; historyComplete: boolean; coverageNote: string };
+export type Concern = { concernId: string; kind: string; cameraId?: string; text: string; status: 'open' | 'checking' | 'resolved'; version: number; createdAt: string; updatedAt: string;
+  claimName?: string; claimedByMe: boolean; firstClaimedAt?: string; resolvedAt?: string; outcome?: string; resolutionNote?: string;
+  timeline: { action: string; at: string; actor: string; outcome?: string; note?: string }[] };
+export type CareData = { concerns: Concern[]; historyComplete: boolean; metrics: { days: number; concerns: number; resolved: number; medianResponseMinutes: number | null; medianResolutionMinutes: number | null; markedUnnecessary: number; messagesAccepted: number } };
+export const outcomeLabels: Record<string, string> = { contacted_ok: 'Contacted them — no further help needed', expected_absence: 'Expected absence or routine change', camera_restored: 'Camera issue addressed', follow_up_arranged: 'Further help or a visit arranged', false_alarm: 'Unnecessary alert', other: 'Other — explain below' };
+export const actionLabels: Record<string, string> = { opened: 'opened this concern', claim: 'started checking', take_over: 'took over follow-up', release: 'made this available for another caregiver', resolve: 'recorded a resolution', reopen: 'reopened this concern' };
