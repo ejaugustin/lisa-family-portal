@@ -16,6 +16,8 @@ export function PilotObservations({ camera }: { camera: VisionCamera }) {
       {fresh && <> Checked {Math.max(0, Math.floor((now - presence.observedAt) / 1000))} seconds ago.</>}</p>
     <p>This does not establish whether anyone is home or identify who was seen.</p>
     {sound && <p><strong>Sound test: </strong>{available && sound.state === 'ACTIVE' && sound.observedAt && now - sound.observedAt < 30000 ?
-      sound.candidate === 'ALARM_LIKE' ? 'Alarm-like test candidate' : 'Local analysis active' : sound.state === 'OFF' ? 'Off' : 'Paused or unavailable'}. Test mode sends no caregiver sound alerts.</p>}
+      sound.candidate === 'ALARM_LIKE' ? 'Alarm-like test candidate' : 'Local analysis active' : sound.state === 'OFF' ? 'Off' : 'Paused or unavailable'}. Test mode sends no caregiver sound alerts.
+      {available && sound.lastCandidateAt && now >= sound.lastCandidateAt && now - sound.lastCandidateAt < 300000 ?
+        <> Last alarm-like test candidate: {Math.floor((now - sound.lastCandidateAt) / 1000)} seconds ago.</> : null}</p>}
   </div>;
 }

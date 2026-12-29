@@ -16,7 +16,7 @@ export type VisionCamera = {
   health?: {
     state?: string; deviceModel?: string; unrecordedTalkSupported?: boolean;
     presence?: { state: 'PRESENT' | 'NOT_OBSERVED' | 'UNKNOWN'; observedAt: number; personConfidence: number; source: string; reason: string };
-    sound?: { state: string; testOnly: true; observedAt?: number; label?: string; confidence?: number; candidate?: string };
+    sound?: { state: string; testOnly: true; observedAt?: number; label?: string; confidence?: number; candidate?: string; lastCandidateAt?: number };
     [key: string]: unknown;
   };
   latestSnapshot?: { url: string; capturedAtISO: string; orientation?: string };
