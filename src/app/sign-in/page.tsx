@@ -50,7 +50,7 @@ function SignInForm() {
           3am must not believe the portal is the route to help. */}
       <div className="notice" style={{ maxWidth: 400, marginTop: 24 }}>
         <h3>If this is an emergency</h3>
-        <p>Call 911 — don&apos;t spend time signing in. Lisa is already watching and will reach you either way.</p>
+        <p>For immediate danger, call your local emergency number (911 in the US). Lisa is not an emergency-response service. Caregiver alerts depend on connected devices, sharing permissions, and notification setup.</p>
       </div>
       <p className="footnote">
         No account yet? <Link href="/sign-up">Set one up</Link>
