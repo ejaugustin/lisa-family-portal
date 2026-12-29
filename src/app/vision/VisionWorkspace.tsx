@@ -1,4 +1,5 @@
 'use client';
+import { PilotObservations } from './PilotObservations';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowClockwiseIcon, VideoCameraIcon } from '@phosphor-icons/react';
 import type { VisionAccess, VisionEvent, VisionCamera } from '@/lib/vision';
@@ -78,7 +79,7 @@ export function VisionWorkspace({ mode, households, initialLinkId, initialCamera
       <p>Heartbeat {camera.lastSeenISO ? new Date(camera.lastSeenISO).toLocaleString() : 'Not reported'}</p>
       <p>Battery {camera.batteryPercent === undefined ? 'Not reported' : `${camera.batteryPercent}%`} / {camera.power ?? 'Not reported'}</p>
       {access.permissions.liveView && <button disabled={camera.status !== 'online' || camera.securityState === 'PRIVACY'} onClick={() => setLive(camera)}><VideoCameraIcon size={20} /> Start live check-in</button>}
-      <details><summary>Camera health</summary>{Object.entries(camera.health ?? {}).map(([key, value]) => <p key={key}>{key}: {String(value)}</p>)}</details>
+      <PilotObservations camera={camera} /><details><summary>Camera health</summary>{Object.entries(camera.health ?? {}).map(([key, value]) => <p key={key}>{key}: {typeof value === 'object' ? JSON.stringify(value) : String(value)}</p>)}</details>
       {access.permissions.eventHistory && <a href={`/happenings?linkId=${encodeURIComponent(selected)}&cameraId=${encodeURIComponent(camera.cameraId)}`}>View happenings</a>}
     </article>)}</div>}
     {mode === 'happenings' && <>

@@ -13,7 +13,12 @@ export type VisionCamera = {
   power?: string;
   inactivityRule?: { enabled: boolean; start: string; end: string; timeZone: string; thresholdMinutes: number; target: string };
   inactivityAssessment?: { reason: string; assessedAtISO: string };
-  health?: Record<string, string | number | boolean>;
+  health?: {
+    state?: string; deviceModel?: string; unrecordedTalkSupported?: boolean;
+    presence?: { state: 'PRESENT' | 'NOT_OBSERVED' | 'UNKNOWN'; observedAt: number; personConfidence: number; source: string; reason: string };
+    sound?: { state: string; testOnly: true; observedAt?: number; label?: string; confidence?: number; candidate?: string };
+    [key: string]: unknown;
+  };
   latestSnapshot?: { url: string; capturedAtISO: string; orientation?: string };
 };
 

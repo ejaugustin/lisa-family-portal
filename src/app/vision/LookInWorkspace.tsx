@@ -4,6 +4,7 @@ import { ArrowClockwiseIcon, VideoCameraIcon, ListBulletsIcon, ArrowsOutIcon } f
 import type { VisionAccess, VisionCamera, VisionEvent } from '@/lib/vision';
 import { LiveView } from '@/reevir/live-view';
 import { RecordingPlayer } from './RecordingPlayer';
+import { PilotObservations } from './PilotObservations';
 
 type Household = { linkId: string; name: string; access: VisionAccess };
 export function LookInWorkspace({ households, initialLinkId, initialCameraId }: {
@@ -150,6 +151,7 @@ function RoomCard({ camera, selected, liveAllowed, eventsAllowed, onLive, onEven
     <div className="look-in-camera-body"><h3>{name}</h3><div className="look-in-status-row"><span className={`look-in-status ${camera.status}`}>{status}</span><span>{privacy ? 'Privacy' : paused ? 'Paused' : 'Observing'}</span></div>
       <p>{camera.status === 'offline' ? 'Camera is offline. Live viewing is unavailable.' : camera.status === 'unknown' ? 'Camera connection has not been reported.' : privacy ? 'The senior has enabled Privacy.' : paused ? 'The senior has paused this camera.' : backgrounded ? 'Open Lisa Vision on the camera phone to resume live viewing.' : detectionAttention ? 'Detection needs attention on the camera phone. Live viewing can still be requested.' : 'Available for permitted viewing.'}</p>
       <dl><div><dt>Device</dt><dd>{String(camera.health?.deviceModel || 'Lisa Vision camera')}</dd></div><div><dt>Last check-in</dt><dd>{age(camera.lastSeenISO)}</dd></div>{camera.batteryPercent !== undefined && <div><dt>Battery</dt><dd>{camera.batteryPercent}%</dd></div>}</dl>
+      <PilotObservations camera={camera} />
       {camera.inactivityRule?.enabled && <p>Inactivity check-in: {camera.inactivityRule.thresholdMinutes / 60} hours, {camera.inactivityRule.start}–{camera.inactivityRule.end} ({camera.inactivityRule.timeZone}). {camera.inactivityAssessment ? `Latest evaluation: ${camera.inactivityAssessment.reason.replace(/_/g, ' ')}.` : 'Waiting for evaluation.'}</p>}
       <div className="look-in-camera-actions"><button title={`Live look-in: ${name}`} aria-label={`Live look-in: ${name}`} disabled={!liveAllowed || camera.status !== 'online' || backgrounded || privacy || paused} onClick={onLive}><ArrowsOutIcon size={20} /> Live look-in</button><button title={`Events: ${name}`} aria-label={`Events: ${name}`} disabled={!eventsAllowed} onClick={onEvents}><ListBulletsIcon size={20} /> Events</button></div>
     </div>
